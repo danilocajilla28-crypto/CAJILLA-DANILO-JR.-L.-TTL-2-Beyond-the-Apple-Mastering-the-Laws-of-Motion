@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyond the Apple: Mastering the Laws of Motion</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'deep-blue': '#0F172A', // Slate 900
+                        'accent-cyan': '#22D3EE', // Cyan 400
+                        'accent-indigo': '#4F46E5', // Indigo 600
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for a sleek look */
+        .content-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        .content-area::-webkit-scrollbar-thumb {
+            background-color: #4F46E5;
+            border-radius: 4px;
+        }
+        .content-area::-webkit-scrollbar-track {
+            background: #1E293B;
+        }
+        /* Custom styling to match the dark/glowing theme */
+        .module-card {
+            background-color: #1E293B; /* Slate 800 for card */
+            border-left: 5px solid #4F46E5;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease-in-out;
+        }
+        .module-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+        }
+        .glowing-icon {
+            filter: drop-shadow(0 0 8px #22D3EE);
+        }
+        .glowing-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 5px #4F46E5, 0 0 15px #4F46E5;
+        }
+        .glowing-button:hover {
+            box-shadow: 0 0 10px #22D3EE, 0 0 30px #22D3EE;
+            transform: translateY(-1px);
+        }
+
+        /* ---------------------------------- */
+        /* APPLE ANIMATION STYLES */
+        /* ---------------------------------- */
+        @keyframes fall {
+            0% {
+                transform: translate(-50%, -100px) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(-55%, 300px) rotate(5deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, 650px) rotate(-10deg); /* Fall far down into the card */
+                opacity: 0; /* Apple disappears after falling */
+            }
+        }
+        .falling-apple {
+            position: absolute;
+            top: 0;
+            left: 70%; /* Position near the top right of the card */
+            font-size: 2.5rem;
+            animation: fall 3s ease-in 1; /* Animation lasts 3 seconds */
+            pointer-events: none; /* Ignore clicks */
+            z-index: 10;
+        }
+
+        /* ---------------------------------- */
+        /* AI AVATAR STYLES */
+        /* ---------------------------------- */
+        .newton-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background-image: url('https://clipart-library.com/img1/1223608.png'); /* New, reliable external image URL */
+            background-size: cover; /* Cover the area */
+            background-position: center; /* Center the image */
+            background-repeat: no-repeat;
+            background-color: #0F172A;
+            border: 3px solid #22D3EE;
+            box-shadow: 0 0 15px #22D3EE;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .newton-avatar:hover {
+            transform: scale(1.05);
+        }
+        .newton-speech-bubble {
+            width: 300px;
+            background-color: #1E293B;
+            border: 2px solid #4F46E5;
+            border-radius: 12px;
+            padding: 1rem;
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 40;
+        }
+        .newton-speech-bubble.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ---------------------------------- */
+        /* SLIDESHOW MODE STYLES - CRITICAL FIXES APPLIED */
+        /* ---------------------------------- */
+        body.slide-mode {
+            overflow: hidden; 
+        }
+        body.slide-mode .sidebar-nav {
+            display: none !important; 
+        }
+        body.slide-mode #main-content {
+            overflow-y: hidden; 
+            padding: 0; 
+        }
+
+        /* Base slide styling */
+        body.slide-mode main section {
+            min-height: 100vh;
+            margin: 0 !important;
+            padding: 2rem 4rem; 
+            
+            display: none; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: flex-start; 
+            
+            overflow-y: auto; 
+
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        body.slide-mode main section.active-slide {
+            display: flex; 
+            opacity: 1;
+        }
+
+        /* HIDE SECTION DIVIDERS IN SLIDESHOW MODE */
+        body.slide-mode main h2 {
+            display: none; 
+        }
+
+        /* Adjustments for specific elements within slides */
+        body.slide-mode #title-page {
+            /* Keep centered for the title slide */
+            justify-content: center;
+        }
+        body.slide-mode .module-card {
+            width: 100%;
+            max-width: 900px;
+            margin-top: 1rem; /* Add some margin at the top of the content card */
+        }
+        
+        /* ---------------------------------- */
+        /* MOBILE OVERLAY STYLES (Figma style) */
+        /* ---------------------------------- */
+        .sidebar-nav.is-open {
+            display: flex !important; 
+            transform: translateX(0) !important;
+        }
+        #menu-toggle {
+            z-index: 60; /* Ensure button is always on top */
+        }
+    </style>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-deep-blue text-slate-100 font-sans min-h-screen">
+
+    <!-- Mobile Menu Button (Visible on mobile, hidden on desktop) -->
+    <button id="menu-toggle" class="lg:hidden fixed top-4 right-4 z-50 p-2 bg-accent-indigo rounded-full shadow-lg glowing-button" aria-label="Toggle Navigation">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+    </button>
+
+    <!-- Main Wrapper: Stacked on mobile, Row on desktop. Scrollable on mobile, fixed height on desktop. -->
+    <div class="flex flex-col lg:flex-row min-h-screen lg:h-screen lg:overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <!-- Mobile: Hidden by default, full-screen fixed overlay when open. -->
+        <!-- Desktop: Always flex, fixed width, relative position. -->
+        <nav id="sidebar" class="sidebar-nav hidden fixed top-0 left-0 w-full h-full bg-slate-900 p-6 flex-col space-y-4 z-50 transition-transform duration-300 transform -translate-x-full lg:translate-x-0 lg:flex lg:w-64 lg:relative lg:flex-shrink-0">
+            <h2 class="text-xl font-bold text-accent-cyan mb-4 border-b border-slate-700 pb-2">Module Contents</h2>
+            <ul class="space-y-2 text-sm">
+                <!-- Navigation Items (17 Sections total + Title/Intro/Objectives = 20 entries) -->
+                <li><a href="#title-page" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">Title Page</a></li>
+                <li><a href="#intro" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">1. Introduction</a></li>
+                <li><a href="#objectives" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">2. Learning Objectives</a></li>
+                <li class="pt-2 border-t border-slate-700/50"><a href="#first-law-def" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150 font-semibold">3. Newton's First Law (Definition)</a></li>
+                <li><a href="#first-law-concepts" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150 ml-4 text-slate-400">4. Key Concepts & Examples</a></li>
+                <li><a href="#second-law-formula" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150 font-semibold">5. Newton's Second Law (F=ma)</a></li>
+                <li><a href="#second-law-application" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150 ml-4 text-slate-400">6. Application & Lab (Solving)</a></li>
+                <li><a href="#third-law-def" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150 font-semibold">7. Newton's Third Law (Definition)</a></li>
+                <li><a href="#third-law-examples" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150 ml-4 text-slate-400">8. Action-Reaction Examples</a></li>
+                <li class="pt-2 border-t border-slate-700/50"><a href="#app-sports" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">9. Sports Science Application</a></li>
+                <li><a href="#app-orbital" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">10. Orbital Mechanics</a></li>
+                <li><a href="#app-momentum" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">11. Everyday Momentum</a></li>
+                <li class="pt-2 border-t border-slate-700/50"><a href="#learning-activities" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">12. Activities 1 & 2 (Lab/Podcast)</a></li>
+                <li><a href="#formative-kahoot" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">13. Activity 3 (Formative Quiz)</a></li>
+                <li><a href="#assessment-prep" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">14. Assessment Preparation</a></li>
+                <li><a href="#summative-project" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">16. Summative Project</a></li>
+                <li><a href="#summative-quiz" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">17. Summative Quiz (Final)</a></li>
+                <li class="pt-2 border-t border-slate-700/50"><a href="#summary-references" class="block p-2 rounded-lg hover:bg-slate-800 transition duration-150">18. Summary & References</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-1 overflow-y-auto content-area p-6 lg:p-10 relative">
+
+            <!-- Slideshow Mode Toggle Button (New Feature) -->
+            <button id="presentation-toggle" class="glowing-button bg-accent-indigo text-white font-semibold py-2 px-4 rounded-full text-sm inline-flex items-center absolute top-4 left-4 z-30">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M10 16.5l8.5-8.5 2.1 2.1c.4.4.4 1 0 1.4L11.4 18c-.4.4-1 .4-1.4 0L10 16.5zm-5-1l8.5-8.5-2.1-2.1c-.4-.4-1-.4-1.4 0L3 13.5c-.4.4-.4 1 0 1.4z"></path><path d="M15 5h4V1"></path><path d="M5 19h4v4"></path></svg>
+                <span id="presentation-label">Slideshow View</span>
+            </button>
+
+            <!-- Title Page (Slide 1, PDF Page 1) -->
+            <section id="title-page" class="mb-16 min-h-[60vh] flex flex-col justify-center items-center text-center bg-gradient-to-br from-indigo-900 to-slate-900 p-8 rounded-xl shadow-2xl">
+                <p class="text-xs uppercase tracking-widest text-accent-cyan mb-2">GRADE 9 FIRST QUARTER - Force, Motion, and Energy</p>
+                <h1 class="text-6xl font-extrabold text-white mb-4 leading-tight">Beyond the Apple</h1>
+                <h2 class="text-3xl font-light text-accent-cyan">Mastering the Laws of Motion</h2>
+                <div class="mt-8 pt-4 border-t border-slate-700 text-slate-300 space-y-1">
+                    <p class="text-sm">Student Author: <span class="font-semibold">Danilo L. Cajilla Jr.</span></p>
+                    <p class="text-sm">Date: October 3, 2025</p>
+                </div>
+            </section>
+
+            <!-- Introduction (Slide 2, PDF Page 2) -->
+            <section id="intro" class="mb-16 module-card p-6 rounded-xl relative overflow-hidden">
+                <!-- Falling Apple Animation -->
+                <span id="apple-animation" class="falling-apple">🍎</span>
+
+                <div class="flex items-start space-x-4 mb-4">
+                    <svg class="w-16 h-16 text-accent-cyan glowing-icon flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px #4F46E5);"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <h3 class="text-3xl font-bold text-white pt-2">1. Introduction</h3>
+                </div>
+                <p class="text-slate-300 leading-relaxed">Newton's Laws of Motion are foundational principles in physics that describe the relationship between an object and the forces acting upon it, as well as the object's motion in response to those forces. Understanding these laws is crucial for comprehending the physical world and is a core component of the Grade 9 Science curriculum. This e-module aims to simplify these complex concepts using multimedia and interactive elements to provide a more engaging and effective learning experience. By exploring the laws through relatable examples and hands-on activities, learners will develop a strong conceptual understanding that can be applied to real-life situations, from playing sports to driving a car.</p>
+            </section>
+
+            <!-- Learning Objectives (Slide 3, PDF Page 3) -->
+            <section id="objectives" class="mb-16 module-card p-6 rounded-xl">
+                <div class="flex items-start space-x-4 mb-8">
+                    <svg class="w-16 h-16 text-accent-cyan glowing-icon flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px #22D3EE);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <h3 class="text-3xl font-bold text-white pt-2">2. Learning Objectives</h3>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-accent-indigo">
+                        <p class="text-xl font-semibold mb-2 text-accent-cyan">Objective 1</p>
+                        <p class="text-slate-300">Explain Newton's First and Third Laws of Motion by creating a simple podcast using Audacity.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-accent-indigo">
+                        <p class="text-xl font-semibold mb-2 text-accent-cyan">Objective 2</p>
+                        <p class="text-slate-300">Perform a virtual experiment using a Phet simulation to apply Newton's Second Law and solve for force, mass, or acceleration.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-accent-indigo">
+                        <p class="text-xl font-semibold mb-2 text-accent-cyan">Objective 3</p>
+                        <p class="text-slate-300">Create a digital story using Book Creator that demonstrates a scenario where all three of Newton's laws are present.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lesson Content Heading - Should be hidden in slideshow -->
+            <h2 class="text-4xl font-extrabold text-white mb-8 border-b border-accent-indigo pb-4 mt-16">Newton's Laws of Motion</h2>
+
+            <!-- Slide 4: Newton's First Law (Definition) (PDF Page 7) -->
+            <section id="first-law-def" class="mb-16 module-card p-6 rounded-xl">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-4">
+                    <h3 class="text-3xl font-bold text-accent-cyan">3. Newton's First Law <span class="text-xl font-light text-slate-400">(Law of Inertia)</span></h3>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-lg mb-6">
+                    <p class="text-2xl font-medium text-slate-100 italic leading-relaxed">"An object at rest stays at rest and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced force."</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-slate-700/50 p-4 rounded-lg flex flex-col justify-between">
+                        <p class="text-slate-300 mb-4">The law describes an object's inertia, its resistance to change in its state of motion. The classic tablecloth trick visually demonstrates this principle: the high-speed removal minimizes the time the unbalanced force is applied to the objects, allowing their inertia to keep them in place.</p>
+                        <a href="https://www.youtube.com/watch?v=x4AL25llVcU" target="_blank" class="glowing-button bg-accent-indigo text-white font-semibold py-2 px-4 rounded-full mt-4 text-sm w-full md:w-auto text-center hover:bg-indigo-500">
+                            Watch the Tablecloth Trick
+                        </a>
+                    </div>
+                    <!-- Updated Image: Pendulum ball for Law of Inertia -->
+                    <div class="rounded-lg overflow-hidden">
+                        <img src="https://media.istockphoto.com/vectors/pendulum-ball-blue-colored-on-a-white-background-vector-id1097441602?k=20&m=1097441602&s=612x612&w=0&h=3riONBFtF9qCIoe3i9Dr4427vRtuRPAcQlDd2dcoArs=" alt="Pendulum ball demonstrating inertia." class="w-full h-full object-cover border-4 border-slate-600 rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/400x200/4F46E5/ffffff?text=Law+of+Inertia+Image+Failed';">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 5: First Law - Key Concepts & Examples (New Content) -->
+            <section id="first-law-concepts" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-3xl font-bold text-accent-cyan mb-4">4. First Law - Key Concepts & Examples</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-cyan-400">
+                        <p class="text-xl font-semibold mb-2 text-accent-cyan">Static vs. Dynamic Inertia</p>
+                        <p class="text-slate-300">Static inertia is the tendency of a resting object to stay at rest (e.g., a boulder on a hill). Dynamic inertia is the tendency of a moving object to stay in motion (e.g., a baseball flying through the air).</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-cyan-400">
+                        <p class="text-xl font-semibold mb-2 text-accent-cyan">Seatbelts: Inertia's Consequence</p>
+                        <p class="text-slate-300">In a car crash, the car stops (unbalanced force), but your body's inertia wants to continue moving forward. The seatbelt provides the necessary unbalanced force to safely stop your body.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-cyan-400 col-span-2">
+                        <p class="text-xl font-semibold mb-2 text-accent-cyan">Objects Beyond the Apple (Space)</p>
+                        <p class="text-slate-300">In the vacuum of space, far from gravity and air resistance, an object set in motion will travel forever in a straight line at a constant speed, demonstrating inertia without external forces.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 6: Newton's Second Law (F=ma) - Formula (PDF Page 9 & 10) -->
+            <section id="second-law-formula" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-3xl font-bold text-accent-cyan mb-8">5. Newton's Second Law</h3>
+                <div class="flex flex-col items-center justify-center bg-slate-900 p-8 rounded-xl shadow-inner mb-8">
+                    <!-- FORMULA FIXED (NO $$) -->
+                    <p class="text-6xl font-extrabold text-red-500 mb-4 glowing-icon" style="filter: drop-shadow(0 0 10px #F87171);">F = ma</p>
+                    <p class="text-xl font-medium text-slate-300 italic leading-relaxed text-center">"The acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass."</p>
+                </div>
+                
+                <!-- Key Concepts (Direct/Inverse Proportionality) from PDF Page 10 -->
+                <h4 class="text-2xl font-semibold mb-4 mt-8 text-white border-b border-slate-700 pb-2">Key Concepts</h4>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-cyan-400">
+                        <!-- FORMULA FIXED (NO $$) -->
+                        <p class="text-xl font-semibold mb-2 text-accent-cyan">Direct Proportionality (F ∝ a)</p>
+                        <p class="text-slate-300">If you double the force (F) applied to an object, you double its acceleration (a), assuming the mass (m) stays constant. More force equals more acceleration.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-cyan-400">
+                        <!-- FORMULA FIXED (NO $$) -->
+                        <p class="text-xl font-semibold mb-2 text-accent-cyan">Inverse Proportionality (a ∝ 1/m)</p>
+                        <p class="text-slate-300">If you double the mass (m) of an object, you halve its acceleration (a), assuming the force (F) stays constant. More mass means less acceleration for the same force.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 7: Second Law - Application & Lab (Solving F=ma) (PDF Page 11) -->
+            <section id="second-law-application" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-3xl font-bold text-white mb-6">6. Solving F=ma</h3>
+                <p class="text-slate-400 mb-6">Step-by-step examples of how to solve for each variable.</p>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <!-- Solving for Force (F) -->
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-red-500">
+                        <p class="text-lg font-semibold mb-2 text-red-400">1. Solving for Force (F)</p>
+                        <p class="text-slate-300 mb-2">Problem: A 10 kg object accelerates at 2 m/s². What is the force?</p>
+                        <!-- FORMULA FIXED (NO $$) -->
+                        <p class="text-white font-mono bg-slate-900 p-2 rounded text-sm mt-2">
+                            F = m × a → F = 10 kg × 2 m/s² = 20 N
+                        </p>
+                    </div>
+                    <!-- Solving for Mass (m) -->
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-green-500">
+                        <p class="text-lg font-semibold mb-2 text-green-400">2. Solving for Mass (m)</p>
+                        <p class="text-slate-300 mb-2">Problem: A force of 50 N causes an object to accelerate at 5 m/s². What is its mass?</p>
+                        <!-- FORMULA FIXED (NO $$) -->
+                        <p class="text-white font-mono bg-slate-900 p-2 rounded text-sm mt-2">
+                            m = F/a → m = 50 N / 5 m/s² = 10 kg
+                        </p>
+                    </div>
+                    <!-- Solving for Acceleration (a) -->
+                    <div class="bg-slate-800 p-4 rounded-lg border-t-4 border-yellow-500">
+                        <p class="text-lg font-semibold mb-2 text-yellow-400">3. Solving for Acceleration (a)</p>
+                        <p class="text-slate-300 mb-2">Problem: A 25 kg object is pushed with a force of 100 N. What is its acceleration?</p>
+                        <!-- FORMULA FIXED (NO $$) -->
+                        <p class="text-white font-mono bg-slate-900 p-2 rounded text-sm mt-2">
+                            a = F/m → a = 100 N / 25 kg = 4 m/s²
+                        </p>
+                    </div>
+                </div>
+
+                <a href="https://phet.colorado.edu/en/simulations/forces-and-motion-basics" target="_blank" class="glowing-button bg-cyan-600 text-white font-semibold py-3 px-6 rounded-full mt-8 text-base shadow-lg hover:bg-cyan-500 inline-block">
+                    Launch Phet Simulation
+                </a>
+            </section>
+
+            <!-- Slide 8: Newton's Third Law (Definition) (PDF Page 12, top half) -->
+            <section id="third-law-def" class="mb-16 module-card p-6 rounded-xl">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-4">
+                    <h3 class="text-3xl font-bold text-accent-cyan">7. Newton's Third Law <span class="text-xl font-light text-slate-400">(Action-Reaction)</span></h3>
+                </div>
+                <div class="bg-slate-800 p-6 rounded-lg">
+                    <p class="text-xl font-medium text-slate-100 italic leading-relaxed">"For every action, there is an equal and opposite reaction. This means that in every interaction, there is a pair of forces acting on the two interacting objects."</p>
+                </div>
+            </section>
+
+            <!-- Slide 9: Third Law - Examples & Multimedia (PDF Page 12, bottom half) -->
+            <section id="third-law-examples" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-3xl font-bold text-accent-cyan mb-6">8. Action-Reaction Examples</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-6 rounded-lg space-y-4">
+                        <p class="text-white font-semibold text-lg">Rocket Propulsion</p>
+                        <p class="text-slate-400">A rocket expels hot gases downwards (Action). The gases push back on the rocket with an equal and opposite force, propelling it up (Reaction).</p>
+                        <p class="text-white font-semibold text-lg pt-4">Pushing a Wall</p>
+                        <p class="text-slate-400">When you push against a wall (Action), the wall pushes back on you with the exact same force (Reaction). If it didn't, you would fall through it!</p>
+                        <a href="https://www.youtube.com/watch?v=GHDFLQhFZi8" target="_blank" class="glowing-button bg-accent-indigo text-white font-semibold py-2 px-4 rounded-full mt-6 text-sm inline-block text-center hover:bg-indigo-500">
+                            Watch Action-Reaction Examples
+                        </a>
+                    </div>
+                    <!-- UPDATED IMAGE: Specific, relevant image URL for a rocket launch -->
+                    <div class="rounded-lg overflow-hidden">
+                        <img src="https://www.shutterstock.com/image-photo/orion-spacecraft-launch-test-cape-600nw-2236492977.jpg" alt="A detailed image of a rocket launching with fire and smoke, illustrating action-reaction." class="w-full h-full object-cover border-4 border-slate-600 rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/400x256/22D3EE/0F172A?text=Rocket+Launch+Action-Reaction+Image+Failed';">
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Application Deep Dive Heading - Should be hidden in slideshow -->
+            <h2 class="text-4xl font-extrabold text-white mb-8 border-b border-accent-indigo pb-4 mt-16">Application Deep Dive</h2>
+
+            <!-- Slide 10: Newton in Sports Science (PDF Page 4) -->
+            <section id="app-sports" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-2xl font-bold text-accent-cyan mb-4">9. Newton in Sports Science</h3>
+                <div class="space-y-4">
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <p class="font-semibold text-white">Inertia in Action (1st Law)</p>
+                        <p class="text-slate-300">A player in motion stays in motion. It takes a powerful external force (a tackle) to change their direction or stop them.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <p class="font-semibold text-white">F=ma on the Field (2nd Law)</p>
+                        <p class="text-slate-300">The harder a player kicks a ball (force), the faster it accelerates. A heavier ball requires more force to achieve the same acceleration.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <p class="font-semibold text-white">Action-Reaction (3rd Law)</p>
+                        <p class="text-slate-300">When a player jumps, they push down on the ground (action), and the ground pushes them up with an equal and opposite force (reaction), launching them into the air.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 11: Beyond Earth: Orbital Mechanics (PDF Page 5) -->
+            <section id="app-orbital" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-2xl font-bold text-accent-cyan mb-4">10. Orbital Mechanics</h3>
+                <div class="space-y-4">
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <p class="font-semibold text-white">Inertia & Gravity (1st Law)</p>
+                        <p class="text-slate-300">A satellite's inertia wants it to travel in a straight line, but Earth's gravity constantly pulls it back. This balance results in a stable orbit.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <p class="font-semibold text-white">Orbital Adjustments (F=ma) (2nd Law)</p>
+                        <p class="text-slate-300">To change orbit, a satellite fires thrusters, applying a force (F) that changes its acceleration (a) and moves it to a new path.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg">
+                        <p class="font-semibold text-white">Action-Reaction Propulsion (3rd Law)</p>
+                        <p class="text-slate-300">A rocket expels hot gas downwards (action). The gas pushing back on the rocket (reaction) is what propels it through the vacuum of space.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 12: Everyday Momentum (PDF Page 6) -->
+            <section id="app-momentum" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-2xl font-bold text-accent-cyan mb-4">11. Everyday Momentum <span class="text-xl font-light text-slate-400">(p = mv)</span></h3>
+                <div class="space-y-6">
+                    <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-yellow-400">
+                        <p class="text-xl font-semibold mb-2 text-yellow-400">What is Momentum?</p>
+                        <p class="text-slate-300">It's 'mass in motion.' A key concept from Newton's 2nd Law, it measures how hard it is to stop a moving object. A heavy truck and a fast baseball can have similar momentum.</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-green-400">
+                        <p class="text-xl font-semibold mb-2 text-green-400">Car Safety - Crumple Zones</p>
+                        <p class="text-slate-300">In a collision, crumple zones are designed to increase the time (Δt) it takes for the car to stop. This reduces the overall force experienced by passengers (F = Δp / Δt).</p>
+                    </div>
+                    <div class="bg-slate-800 p-4 rounded-lg border-l-4 border-green-400">
+                        <p class="text-xl font-semibold mb-2 text-green-400">Airbags & Reaction Time</p>
+                        <p class="text-slate-300">Airbags work similarly, increasing the time over which the passenger's momentum changes to zero, spreading out the impact force and reducing injury.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Activities Section Heading - Should be hidden in slideshow -->
+            <h2 class="text-4xl font-extrabold text-white mb-8 border-b border-accent-indigo pb-4 mt-16">Activities & Check-ins</h2>
+
+            <!-- Slide 13: Learning Activities 1 & 2 (PDF Pages 13 & 14) -->
+            <section id="learning-activities" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-2xl font-bold text-white mb-6">12. Learning Activities 1 & 2</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Activity 1: Podcast a Law (PDF Page 13) -->
+                    <div class="bg-slate-800 p-4 rounded-lg space-y-3 border-t-4 border-green-500">
+                        <p class="text-xl font-semibold text-green-400">Activity 1: Podcast a Law</p>
+                        <p class="font-semibold text-accent-cyan">Task (Audacity):</p>
+                        <p class="text-slate-300">Record a simple, 2-3 minute podcast explaining Newton's First and Third Laws of Motion with real-life examples.</p>
+                        <!-- Linked to Google Drive folder -->
+                        <a href="https://drive.google.com/drive/folders/1YgEelb6FkybT7HHzMOZiowXh-Yft0vsu?usp=drive_link" target="_blank" class="glowing-button bg-green-600 text-white font-semibold py-2 px-4 rounded-full mt-4 text-sm shadow-md hover:bg-green-500 inline-block text-center">
+                            <span class="mr-2">&#x25B2;</span> Upload Here
+                        </a>
+                    </div>
+                    <!-- Activity 2: Second Law Virtual Lab (PDF Page 14) -->
+                    <div class="bg-slate-800 p-4 rounded-lg space-y-3 border-t-4 border-red-500">
+                        <p class="text-xl font-semibold text-red-400">Activity 2: Second Law Virtual Lab</p>
+                        <p class="font-semibold text-accent-cyan">Task (Phet Simulation):</p>
+                        <p class="text-slate-300">Access a Phet simulation to apply Newton's Second Law, record your observations, and solve for acceleration.</p>
+                        <p class="font-semibold text-accent-cyan pt-2">Deliverable:</p>
+                        <p class="text-slate-300">A screenshot or digital document with recorded data and calculations.</p>
+                        <a href="https://phet.colorado.edu/en/simulations/forces-and-motion-basics" target="_blank" class="glowing-button bg-red-600 text-white font-semibold py-2 px-4 rounded-full mt-4 text-sm shadow-md hover:bg-red-500 inline-block text-center">
+                            <span class="mr-2">&#x2713;</span> Open Virtual Lab
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 14: Learning Activity 3 (Formative Kahoot!) (PDF Page 15) -->
+            <section id="formative-kahoot" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-2xl font-bold text-white mb-6">13. Activity 3: Newton's Law Challenge</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-6 rounded-lg space-y-4">
+                        <p class="text-xl font-semibold text-yellow-400">A formative check-in to test your knowledge.</p>
+                        <ol class="list-decimal list-inside text-slate-300 space-y-2 ml-4">
+                            <li>Click the "Launch Kahoot! Now" button to open the quiz in a new tab.</li>
+                            <li>Enter a nickname to join the game.</li>
+                            <li>Answer the questions to the best of your ability.</li>
+                            <li>Once finished, you can close the Kahoot! tab and return here to continue.</li>
+                        </ol>
+                        <!-- UPDATED LINK: Using the specific Kahoot! Challenge URL -->
+                        <a href="https://kahoot.it/challenge/03674253?challenge-id=5f3b2251-fa1a-4425-b53c-bca0910ca911_1759071929442" target="_blank" class="glowing-button bg-purple-600 text-white font-semibold py-3 px-6 rounded-full mt-4 text-base shadow-lg hover:bg-purple-500 inline-block text-center">
+                            Launch Kahoot! Now
+                        </a>
+                    </div>
+                    <!-- Kahoot Logo Image -->
+                    <div class="h-48 bg-slate-900 rounded-lg border-4 border-purple-500 flex items-center justify-center p-4">
+                        <img src="https://kahoot.com/files/2022/01/preview-image_kahoot-1.png" alt="Kahoot! Logo" class="max-h-full max-w-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/300x192/8B5CF6/ffffff?text=Kahoot!+Image+Failed';">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 15: Assessment Preparation (PDF Page 16) -->
+            <section id="assessment-prep" class="mb-16 module-card p-6 rounded-xl bg-slate-700/50 text-center border-left-4 border-yellow-400">
+                <h3 class="text-3xl font-bold text-white mb-2">14. Assessment Preparation <span class="text-accent-cyan">♡</span></h3>
+                <p class="text-xl text-slate-300 mb-4">You have completed the learning activities!</p>
+                <p class="text-slate-200">The next section contains the final summative assessments. Please review your notes and the content of the previous slides before proceeding.</p>
+                <p class="text-2xl font-semibold text-accent-cyan mt-4">Good luck!</p>
+            </section>
+
+            <!-- Summative Assessments Heading - Should be hidden in slideshow -->
+            <h2 class="text-4xl font-extrabold text-white mb-8 border-b border-accent-indigo pb-4 mt-16">Summative Assessments</h2>
+
+            <!-- Slide 16: Project/Performance Task (Summative) (PDF Page 17) -->
+            <section id="summative-project" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-2xl font-bold text-white mb-4">15. Project/Performance Task (Summative)</h3>
+                <p class="text-xl font-light text-accent-cyan mb-4">Your chance to apply what you've learned!</p>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-4 rounded-lg space-y-3">
+                        <p class="font-semibold text-accent-cyan">Task (Book Creator):</p>
+                        <p class="text-slate-300">Learners will use Book Creator to create a short, digital story that demonstrates a scenario where all three of Newton's laws are present.</p>
+                        <p class="font-semibold text-accent-cyan pt-2">Deliverable:</p>
+                        <p class="text-slate-300">A link to their completed Book Creator project.</p>
+                        <a href="https://bookcreator.com/" target="_blank" class="glowing-button bg-blue-600 text-white font-semibold py-3 px-6 rounded-full mt-6 text-base shadow-lg hover:bg-blue-500 inline-block text-center">
+                            Open Book Creator
+                        </a>
+                    </div>
+                    <!-- UPDATED IMAGE: Specific Book Creator Logo -->
+                    <div class="rounded-lg overflow-hidden flex items-center justify-center bg-slate-700">
+                         <img src="https://www.klascement.net/files/4/5/5/3/5/l/bookcreator_original.png" alt="Book Creator application logo" class="w-full h-full object-contain p-4 border-4 border-slate-600 rounded-lg" onerror="this.onerror=null; this.src='https://placehold.co/300x256/4F46E5/ffffff?text=Book+Creator+Logo+Failed';">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 17: Short Quiz (Summative Kahoot! Assessment) (PDF Page 18) -->
+            <section id="summative-quiz" class="mb-16 module-card p-6 rounded-xl">
+                <h3 class="text-2xl font-bold text-white mb-4">16. Short Quiz (Summative Kahoot! Assessment)</h3>
+                 <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-slate-800 p-6 rounded-lg space-y-4">
+                        <p class="text-xl font-semibold text-yellow-400">A final, comprehensive quiz covering all three laws.</p>
+                        <p class="font-semibold text-accent-cyan">Instructions:</p>
+                        <ol class="list-decimal list-inside text-slate-300 space-y-2 ml-4">
+                            <li>Click the "Take Final Kahoot!" button to open the quiz in a new tab.</li>
+                            <li>This is your final assessment, so take your time and read each question carefully.</li>
+                            <li>Enter your name to begin.</li>
+                            <li>Good luck!</li>
+                        </ol>
+                        <!-- UPDATED LINK: Using the specific Kahoot! Challenge URL -->
+                        <a href="https://kahoot.it/challenge/06602168?challenge-id=5f3b2251-fa1a-4425-b53c-bca0910ca911_1759072707528" target="_blank" class="glowing-button bg-purple-600 text-white font-semibold py-3 px-6 rounded-full mt-4 text-base shadow-lg hover:bg-purple-500 inline-block text-center">
+                            Take Final Kahoot!
+                        </a>
+                    </div>
+                    <!-- Kahoot Logo Image -->
+                    <div class="h-48 bg-slate-900 rounded-lg border-4 border-purple-500 flex items-center justify-center p-4">
+                        <img src="https://kahoot.com/files/2022/01/preview-image_kahoot-1.png" alt="Kahoot! Logo" class="max-h-full max-w-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/300x192/8B5CF6/ffffff?text=Kahoot!+Image+Failed';">
+                    </div>
+                 </div>
+            </section>
+
+
+            <!-- Slide 18: Summary and References (PDF Page 19) -->
+            <section id="summary-references" class="module-card p-6 rounded-xl bg-slate-900 shadow-2xl">
+                <h3 class="text-3xl font-bold text-accent-cyan mb-6 border-b border-slate-700 pb-2">17. Summary & References</h3>
+                
+                <!-- Split-screen layout -->
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Summary Content -->
+                    <div class="bg-slate-800 p-6 rounded-lg border-l-4 border-accent-indigo">
+                        <h4 class="text-2xl font-semibold text-white mb-4">Module Summary</h4>
+                        <!-- FORMULA FIXED (NO $$) -->
+                        <p class="text-slate-300 leading-relaxed">This e-module has provided an in-depth exploration of Newton's Three Laws of Motion. We learned that the first law, inertia, describes an object's tendency to resist changes in its state of motion. The second law, F = ma, provides a mathematical relationship between force, mass, and acceleration. Finally, the third law states that for every action, there is an equal and opposite reaction. These laws are not just abstract concepts but are fundamental principles that govern our everyday physical world.</p>
+                    </div>
+
+                    <!-- References -->
+                    <div class="bg-slate-800 p-6 rounded-lg border-l-4 border-accent-cyan">
+                        <h4 class="text-2xl font-semibold text-white mb-4">References</h4>
+                        <div class="space-y-3">
+                            <!-- Reference Cards -->
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">Audacity Team. (n.d.)</p>
+                                <a href="https://www.audacityteam.org/download/" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">Audacity. Retrieved from https://www.audacityteam.org/download/</a>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">Book Creator. (n.d.)</p>
+                                <a href="https://bookcreator.com/" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">Book Creator. Retrieved from https://bookcreator.com/</a>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">Canva. (n.d.)</p>
+                                <a href="https://www.canva.com/education/" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">Canva for Education. Retrieved from https://www.canva.com/education/</a>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">Kahoot!. (n.d.)</p>
+                                <a href="https://kahoot.it/" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">Kahoot!. Retrieved from https://kahoot.it/</a>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">Khan Academy. (n.d.)</p>
+                                <a href="https://www.khanacademy.org/science/physics/forces-newtons-laws" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">Newton's laws of motion. Retrieved from https://www.khanacademy.org/science/physics/forces-newtons-laws</a>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">OpenStax. (n.d.)</p>
+                                <a href="https://openstax.org/books/university-physics-volume-1/pages/5-introduction" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">University Physics Volume 1. Retrieved from https://openstax.org/books/university-physics-volume-1/pages/5-introduction</a>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">PhET Interactive Simulations. (n.d.)</p>
+                                <a href="https://phet.colorado.edu/en/simulations/forces-and-motion-basics" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">Forces and Motion: Basics. Retrieved from https://phet.colorado.edu/en/simulations/forces-and-motion-basics</a>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">The Physics Classroom. (n.d.)</p>
+                                <a href="https://www.physicscassroom.com/class/newtlaws" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">Newton's Laws. Retrieved from https://www.physicscassroom.com/class/newtlaws</a>
+                            </div>
+                            <div class="p-3 bg-slate-900 rounded-lg shadow-md border-b border-slate-700">
+                                <p class="text-sm font-semibold text-accent-cyan">Veritasium. (2013, February 19)</p>
+                                <a href="https://www.youtube.com/watch?v=luv6hY6zsd0" target="_blank" class="text-xs text-slate-400 hover:text-white transition duration-150">The Original Double Slit Experiment. YouTube. Retrieved from https://www.youtube.com/watch?v=luv6hY6zsd0</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="text-center text-slate-500 py-6 mt-10 text-xs">
+                &copy; 2025 E-Module By Danilo L. Cajilla Jr.
+            </footer>
+        </main>
+    </div>
+    
+    <!-- Slide Navigation Controls (New Feature) -->
+    <div id="slide-nav-controls" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 space-x-4 hidden">
+        <button id="prev-slide" class="glowing-button bg-gray-600 text-white font-semibold py-2 px-4 rounded-full disabled:opacity-50 disabled:cursor-not-allowed transition duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
+        </button>
+        <button id="next-slide" class="glowing-button bg-accent-indigo text-white font-semibold py-2 px-4 rounded-full disabled:opacity-50 disabled:cursor-not-allowed transition duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
+        </button>
+    </div>
+
+    <!-- AI Assistant (Fixed) -->
+    <div id="ai-assistant" class="fixed bottom-6 right-6 z-50">
+        <!-- Speech Bubble -->
+        <div id="newton-speech" class="newton-speech-bubble shadow-xl">
+            <p id="newton-message" class="text-sm text-slate-300"></p>
+            <p class="text-xs text-accent-cyan mt-2 font-semibold">- Sir Isaac Newton</p>
+        </div>
+        
+        <!-- Avatar Button -->
+        <div id="newton-avatar-button" class="newton-avatar">
+            <!-- The updated cartoon image is used as the background -->
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // ----------------------------------
+        // TONE.JS SOUND LOGIC
+        // ----------------------------------
+        let appleSynth;
+        let appleSoundPlayed = false;
+        
+        function initTone() {
+            // Check if Tone is defined before initializing
+            if (typeof Tone !== 'undefined') {
+                try {
+                    // Create a simple synth for the 'thud' sound
+                    appleSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.05,
+                        octaves: 4,
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.001, decay: 0.4, sustain: 0.01, release: 1.4 },
+                        volume: -10
+                    }).toDestination();
+                } catch (e) {
+                    console.error("Tone.js initialization failed:", e);
+                }
+            }
+        }
+
+        function playAppleThud() {
+             if (typeof Tone !== 'undefined') {
+                // Ensure audio context is started on user action (first click or interaction)
+                if (Tone.context.state !== 'running') {
+                    // If start() is not awaited in an async function, we just call it on the next event loop tick, 
+                    // relying on the environment to handle the asynchronous start.
+                    Tone.start().then(() => {
+                         if (appleSynth) appleSynth.triggerAttackRelease("G2", "8n");
+                    }).catch(err => console.error("Tone.start error:", err));
+                } else {
+                    if (appleSynth) appleSynth.triggerAttackRelease("G2", "8n");
+                }
+            }
+        }
+        
+        function triggerAppleEffect() {
+            if (!appleSoundPlayed) {
+                setTimeout(() => {
+                    playAppleThud();
+                    appleSoundPlayed = true;
+                }, 3000);
+            }
+        }
+
+
+        // JavaScript for UI interaction, AI Assistant, and SLIDE MODE
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const navLinks = sidebar.querySelectorAll('a');
+        const mainContent = document.getElementById('main-content');
+        const newtonAvatarButton = document.getElementById('newton-avatar-button');
+        const newtonSpeech = document.getElementById('newton-speech');
+        const newtonMessage = document.getElementById('newton-message');
+        
+        const presentationToggle = document.getElementById('presentation-toggle');
+        const navControls = document.getElementById('slide-nav-controls');
+        // Get all <section> elements in the main content area
+        const sections = document.querySelectorAll('main section');
+        const prevSlideButton = document.getElementById('prev-slide');
+        const nextSlideButton = document.getElementById('next-slide');
+
+        let isSlideMode = false;
+        let currentSlideIndex = 0;
+        let continuousScrollListener;
+        let scrollPositionBeforeSlide = 0; // To store scroll position before entering slide mode
+
+        const sectionMessages = {
+            'title-page': "Welcome, student! Our journey begins by mastering the three laws that govern all motion in the universe.",
+            'intro': "Understanding these foundational principles is the first step toward a true comprehension of the physical world.",
+            'objectives': "Here are the milestones for our learning journey. Let us proceed with diligence!",
+            'first-law-def': "Ah, the Law of Inertia! Recall that an object resists any change to its current state—be it rest or motion.",
+            'first-law-concepts': "Inertia is powerful! It is why seatbelts save lives and why objects float effortlessly through deep space.",
+            'second-law-formula': "Behold, F = ma! The most elegant equation. Force is the driver of acceleration, but mass resists it.",
+            'second-law-application': "Use your skills to calculate F, m, or a. Practice is essential, so launch the Phet lab to begin your experiments!",
+            'third-law-def': "For every action, there is an equal and opposite reaction. It's impossible for one to occur without the other.",
+            'third-law-examples': "Consider the rocket! The action of expelling gas is met by the reaction that propels the vessel into the void.",
+            'app-sports': "Physics is everywhere! Even on the sports field, these laws dictate every tackle, kick, and jump.",
+            'app-orbital': "Orbital mechanics is nothing more than a perfect balance between inertia (Law 1) and gravity (Force).",
+            'app-momentum': "Momentum (p=mv) tells us how hard it is to stop something. Modern car safety relies entirely on changing momentum slowly.",
+            'learning-activities': "Time to put theory into practice! Creating a podcast and running a virtual lab will solidify your knowledge.",
+            'formative-kahoot': "A quick challenge! Use this Kahoot quiz to check your current grasp of the concepts before the final assessment.",
+            'assessment-prep': "You are nearing the end! Take a moment to review before moving on to the final summative tasks.",
+            'summative-project': "Your digital story challenge: show me all three laws at work in a single, creative scenario!",
+            'summative-quiz': "The final test of your mastery. Approach this quiz with the focus and clarity of a true natural philosopher. Good luck!",
+            'summary-references': "Our journey is complete. Remember the elegance of these laws as you observe the world around you.",
+        };
+
+        let currentSection = 'title-page';
+        let speechTimeout;
+
+        // Function to find the current visible section (used in scroll mode)
+        function updateCurrentSection() {
+            if (isSlideMode) return;
+            
+            let foundSection = 'title-page';
+            
+            sections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                // Check if the top of the section is near the top of the viewport (with a small offset)
+                if (rect.top >= 0 && rect.top < 300) {
+                    foundSection = section.id;
+                }
+            });
+            currentSection = foundSection;
+        }
+        
+        // Function to find the index of the currently scrolled section when entering slide mode
+        function findInitialSlideIndex() {
+            let bestIndex = 0;
+            let smallestDist = Infinity;
+            
+            sections.forEach((section, index) => {
+                const rect = section.getBoundingClientRect();
+                const dist = Math.abs(rect.top); // Distance from the top of the viewport
+                
+                if (dist < smallestDist) {
+                    smallestDist = dist;
+                    bestIndex = index;
+                }
+            });
+            currentSlideIndex = bestIndex;
+        }
+
+        function showNewtonMessage(message) {
+            newtonMessage.textContent = message;
+            newtonSpeech.classList.add('active');
+            clearTimeout(speechTimeout);
+            speechTimeout = setTimeout(() => {
+                newtonSpeech.classList.remove('active');
+            }, 8000);
+        }
+        
+        // --- MOBILE MENU LOGIC ---
+        function toggleSidebar() {
+            // Only apply toggle logic on mobile (under lg breakpoint, 1024px)
+            if (window.innerWidth < 1024) {
+                const isOpen = sidebar.classList.contains('is-open');
+                if (isOpen) {
+                    sidebar.classList.remove('is-open');
+                    sidebar.classList.add('hidden');
+                } else {
+                    sidebar.classList.remove('hidden');
+                    sidebar.classList.add('is-open');
+                }
+            }
+        }
+        
+        menuToggle.addEventListener('click', toggleSidebar);
+
+        // Close sidebar when a link is clicked (on mobile only)
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 1024) {
+                    toggleSidebar();
+                }
+            });
+        });
+
+        // --- SLIDESHOW LOGIC ---
+
+        function setSlideMode(active) {
+            if (active) {
+                // Entering Slide Mode
+                scrollPositionBeforeSlide = mainContent.scrollTop;
+                findInitialSlideIndex();
+                mainContent.removeEventListener('scroll', continuousScrollListener);
+                
+                // Prepare body/content classes
+                document.body.classList.add('slide-mode');
+                navControls.classList.remove('hidden');
+                menuToggle.classList.add('hidden'); // Hide mobile menu button in slide mode
+                
+                // Jump to the current slide right away
+                mainContent.scrollTop = 0; 
+                scrollToSlide(currentSlideIndex, false);
+                
+                document.getElementById('presentation-label').textContent = 'Exit Slideshow';
+            } else {
+                // Exiting Slide Mode
+                
+                // Restore classes and event listeners
+                mainContent.addEventListener('scroll', continuousScrollListener);
+                document.body.classList.remove('slide-mode');
+                navControls.classList.add('hidden');
+                
+                // Only show mobile menu button if screen is small
+                if (window.innerWidth < 1024) {
+                    menuToggle.classList.remove('hidden');
+                }
+
+                // Restore visibility for all sections 
+                sections.forEach(section => {
+                    section.classList.remove('active-slide');
+                    section.style.display = '';
+                });
+                
+                // Restore the original scroll position
+                mainContent.scrollTop = scrollPositionBeforeSlide;
+                
+                document.getElementById('presentation-label').textContent = 'Slideshow View';
+            }
+            isSlideMode = active;
+        }
+
+        function scrollToSlide(index, smooth = true) {
+            if (index >= 0 && index < sections.length) {
+                currentSlideIndex = index;
+                
+                sections.forEach((section, idx) => {
+                    // Use opacity for smooth transition between slides
+                    if (idx === index) {
+                         section.classList.add('active-slide');
+                    } else {
+                         section.classList.remove('active-slide');
+                    }
+                });
+                
+                // Update nav button states
+                prevSlideButton.disabled = currentSlideIndex === 0;
+                nextSlideButton.disabled = currentSlideIndex === sections.length - 1;
+                
+                // Update avatar message for the new slide
+                const targetId = sections[currentSlideIndex].id;
+                if (sectionMessages[targetId]) {
+                    showNewtonMessage(sectionMessages[targetId]);
+                }
+            }
+        }
+        
+        // Event Listeners setup
+        
+        // Toggle Presentation Mode
+        presentationToggle.addEventListener('click', () => {
+            setSlideMode(!isSlideMode);
+        });
+
+        // Slide Navigation
+        prevSlideButton.addEventListener('click', () => {
+            if (isSlideMode && currentSlideIndex > 0) {
+                scrollToSlide(currentSlideIndex - 1);
+            }
+        });
+
+        nextSlideButton.addEventListener('click', () => {
+            if (isSlideMode && currentSlideIndex < sections.length - 1) {
+                scrollToSlide(currentSlideIndex + 1);
+            }
+        });
+
+        // Setup for initial load
+        window.onload = () => {
+             initTone(); 
+             triggerAppleEffect(); 
+             
+             // Initial setup for the continuous scroll listener
+             continuousScrollListener = () => { updateCurrentSection(); };
+             mainContent.addEventListener('scroll', continuousScrollListener);
+             
+             updateCurrentSection(); 
+             showNewtonMessage(sectionMessages['title-page']); 
+        };
+    </script>
+</body>
+</html>
